@@ -1,514 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Okeoghene Esosuakpo — Solutions Architect</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #080C14;
-    --surface: #0D1421;
-    --surface2: #111827;
-    --accent: #3B82F6;
-    --accent2: #60A5FA;
-    --gold: #F59E0B;
-    --green: #10B981;
-    --text: #F1F5F9;
-    --muted: #94A3B8;
-    --border: rgba(59,130,246,0.15);
-    --glow: rgba(59,130,246,0.08);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    line-height: 1.7;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 1000;
-    opacity: 0.4;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
-    background-size: 80px 80px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    padding: 20px 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(8,12,20,0.8);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--text); letter-spacing: -0.02em; }
-  .nav-logo span { color: var(--accent); }
-
-  .nav-links { display: flex; gap: 40px; list-style: none; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.2s; }
-  .nav-links a:hover { color: var(--text); }
-
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    padding: 120px 60px 80px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-glow { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-  .hero-glow2 { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%); top: 20%; right: 10%; pointer-events: none; }
-
-  .hero-content { max-width: 900px; position: relative; z-index: 1; }
-
-  .hero-tag {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3);
-    color: var(--accent2); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em;
-    text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 32px;
-    animation: fadeUp 0.6s ease both;
-  }
-  .hero-tag::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
-
-  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
-
-  .hero h1 {
-    font-family: 'Syne', sans-serif; font-weight: 800;
-    font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1.0;
-    letter-spacing: -0.04em; margin-bottom: 24px; animation: fadeUp 0.6s 0.1s ease both;
-  }
-  .hero h1 .line2 { color: transparent; -webkit-text-stroke: 1px rgba(241,245,249,0.3); }
-  .hero h1 .accent { color: var(--accent); }
-
-  .hero-sub { font-size: 1.15rem; color: var(--muted); max-width: 580px; margin-bottom: 48px; font-weight: 300; animation: fadeUp 0.6s 0.2s ease both; }
-
-  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
-
-  .btn-primary { background: var(--accent); color: white; padding: 14px 32px; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
-  .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.3); }
-
-  .btn-outline { border: 1px solid var(--border); color: var(--text); padding: 14px 32px; border-radius: 6px; text-decoration: none; font-weight: 400; font-size: 0.9rem; transition: all 0.2s; background: rgba(255,255,255,0.02); }
-  .btn-outline:hover { border-color: var(--accent); background: var(--glow); transform: translateY(-2px); }
-
-  .hero-stats { display: flex; gap: 48px; margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--border); animation: fadeUp 0.6s 0.4s ease both; flex-wrap: wrap; }
-  .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
-  .stat-num span { color: var(--accent); }
-  .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
-
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-
-  section { padding: 100px 60px; position: relative; z-index: 1; }
-
-  .section-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
-  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; line-height: 1.1; }
-  .section-desc { color: var(--muted); max-width: 560px; margin-bottom: 60px; font-size: 1rem; }
-
-  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-
-  .service-card { background: var(--surface); padding: 40px 36px; transition: background 0.3s; position: relative; overflow: hidden; }
-  .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
-  .service-card:hover { background: var(--surface2); }
-  .service-card:hover::before { opacity: 1; }
-
-  .service-icon { font-size: 1.8rem; margin-bottom: 20px; display: block; }
-  .service-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; color: var(--text); }
-  .service-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
-  .service-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
-  .tag { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); color: var(--accent2); font-size: 0.72rem; padding: 3px 10px; border-radius: 100px; letter-spacing: 0.03em; }
-
-  .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-
-  .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 36px; transition: all 0.3s; position: relative; overflow: hidden; }
-  .project-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(59,130,246,0.04), transparent); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-  .project-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
-  .project-card:hover::after { opacity: 1; }
-  .project-card.featured { grid-column: span 2; background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(8,12,20,0.8)); border-color: rgba(59,130,246,0.25); }
-
-  .project-badge { display: inline-block; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--gold); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; margin-bottom: 20px; }
-  .project-badge.aws { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--green); }
-
-  .project-title { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.02em; }
-  .project-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
-
-  .project-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--border); }
-  .project-value { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent2); }
-  .project-sector { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-
-  .dev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-
-  .dev-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; transition: all 0.3s; text-decoration: none; color: inherit; display: block; }
-  .dev-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
-
-  .dev-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-  .dev-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
-  .dev-arrow { color: var(--accent); font-size: 1.1rem; transition: transform 0.2s; }
-  .dev-card:hover .dev-arrow { transform: translate(3px, -3px); }
-  .dev-desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
-
-  .aws-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 16px; margin-top: 40px; }
-  .aws-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px 28px; display: flex; align-items: flex-start; gap: 20px; transition: all 0.3s; text-decoration: none; color: inherit; }
-  .aws-card:hover { border-color: rgba(16,185,129,0.4); transform: translateX(4px); }
-  .aws-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: rgba(16,185,129,0.3); min-width: 48px; line-height: 1; }
-  .aws-content { flex: 1; }
-  .aws-title { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
-  .aws-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
-  .aws-rto { display: inline-block; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--green); font-size: 0.7rem; padding: 2px 8px; border-radius: 100px; margin-top: 8px; }
-
-  .certs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-  .cert-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; transition: all 0.2s; display: flex; align-items: center; gap: 14px; }
-  .cert-card:hover { border-color: rgba(59,130,246,0.4); background: var(--surface2); }
-  .cert-icon { font-size: 1.4rem; flex-shrink: 0; }
-  .cert-name { font-size: 0.83rem; font-weight: 500; color: var(--text); line-height: 1.4; }
-  .cert-issuer { font-size: 0.72rem; color: var(--accent2); margin-top: 3px; }
-  .cert-card.in-progress { border-color: rgba(245,158,11,0.2); }
-  .cert-card.in-progress .cert-issuer { color: var(--gold); }
-
-  .contact-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-
-  .contact-links { display: flex; flex-direction: column; gap: 16px; }
-  .contact-link { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text); transition: all 0.2s; }
-  .contact-link:hover { border-color: var(--accent); background: var(--glow); transform: translateX(6px); }
-  .contact-link-icon { font-size: 1.2rem; width: 40px; height: 40px; background: rgba(59,130,246,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .contact-link-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-  .contact-link-value { font-size: 0.9rem; font-weight: 500; margin-top: 2px; }
-
-  footer { padding: 32px 60px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
-  footer p { font-size: 0.8rem; color: var(--muted); }
-
-  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 0 60px; }
-
-  @media (max-width: 900px) {
-    nav { padding: 16px 24px; }
-    .nav-links { display: none; }
-    section { padding: 60px 24px; }
-    .hero { padding: 100px 24px 60px; }
-    .hero-stats { gap: 32px; }
-    .services-grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .project-card.featured { grid-column: span 1; }
-    .dev-grid { grid-template-columns: 1fr; }
-    .certs-grid { grid-template-columns: 1fr 1fr; }
-    .contact-inner { grid-template-columns: 1fr; gap: 40px; }
-    .divider { margin: 0 24px; }
-    footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okeoghene Esosuakpo — Solutions Engineer | Applied AI &amp; Cloud</title>
+<meta name="description" content="Solutions engineer in Bochum with five years in technical sales and solution architecture. Try Nova and explore applied AI and AWS case studies.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Okeoghene Esosuakpo — Solutions Engineer">
+<meta property="og:description" content="From customer discovery to a working prototype. Try Nova, compare two AI approaches and explore cloud architecture projects.">
+<meta name="theme-color" content="#080c14">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="fonts/Syne.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="nova.js" defer></script>
 </head>
 <body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="restart-icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.4c.58.1.79-.25.79-.56v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.36.96.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.94 10.94 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.07.78 2.16v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h17M9 15V9m5 6V5m5 10v-4"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 13a4 4 0 0 1-4 4h-7l-6 4V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4Z"/><path d="M9 8h7m-7 4h4"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="#main" aria-label="Okeoghene Esosuakpo home">OKE<span>.</span>DEV</a>
+<nav aria-label="Main" id="nav"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+<a class="contact-btn" href="#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+<div class="intro">
+<p class="label">Okeoghene Esosuakpo</p>
+<h1>Solutions<br><span>Engineer.</span></h1>
+<p class="lead">I turn customer needs into AI and cloud prototypes. After five years in technical presales, I built Nova to help teams ask better questions before a demo.</p>
+<div class="buttons"><a class="btn primary" href="#nova"><svg class="icon" aria-hidden="true"><use href="#play"/></svg> Try Nova</a><a class="btn" href="https://github.com/okeoghene-dev"><svg class="icon" aria-hidden="true"><use href="#gh"/></svg> GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+<div class="availability"><span><svg class="icon" aria-hidden="true"><use href="#pin"/></svg> Bochum, Germany</span><span><i></i> Open to working student roles</span></div>
+</div>
+<figure><img src="nova-stack.svg" alt="" width="600" height="540"></figure>
+</div></section>
 
-<nav>
-  <div class="nav-logo">OKE<span>.</span>DEV</div>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#work">Work</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#certs">Credentials</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
+<section id="projects" class="section wrap">
+<p class="label">Featured project</p>
+<div class="project-name"><h2><img src="mark.svg" alt="" width="42" height="42">Nova</h2><span>AI presales agent</span><a class="source" href="https://github.com/okeoghene-dev/nova-presales-agent"><svg class="icon" aria-hidden="true"><use href="#gh"/></svg> View code <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+<p class="deck">A buyer asks for a dashboard. What do they need to measure? I built Nova to find the business problem, check product fit and qualify a demo request before an engineer joins.</p>
+<div id="nova" class="lab">
+<div class="switch" hidden role="group" aria-label="Explore Nova">
+<button data-view="simulation" aria-pressed="true" aria-controls="simulation"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg> <span>Try Nova</span></button>
+<button data-view="comparison" aria-pressed="false" aria-controls="comparison"><svg class="icon" aria-hidden="true"><use href="#chart"/></svg> <span>Model comparison</span></button>
+<button data-view="architecture" aria-pressed="false" aria-controls="architecture"><svg class="icon" aria-hidden="true"><use href="#layers"/></svg> <span>Architecture</span></button>
+</div>
+<section id="simulation" aria-label="Interactive qualification example">
+<noscript><p>Enable JavaScript to try the simulation, or read the <a href="https://github.com/okeoghene-dev/nova-presales-agent/blob/main/INTERVIEW.md">offline walkthrough</a>.</p></noscript>
+<div class="demo" hidden>
+<div class="conversation">
+<div class="demo-top"><span class="mono">Interactive simulation</span><button id="restart"><svg class="icon" aria-hidden="true"><use href="#restart-icon"/></svg> Reset</button></div>
+<div id="turn" aria-live="polite" aria-atomic="true"></div>
+<div id="choices" aria-label="Choose a buyer reply"></div>
+</div>
+<aside aria-label="Sample buyer details"><div id="summary"></div></aside>
+</div>
+<p class="note">This browser simulation uses sample data and fixed choices. It runs without a model, sends no replies and cannot book a meeting. <a href="https://github.com/okeoghene-dev/nova-presales-agent/blob/main/INTERVIEW.md">Python walkthrough <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></p>
+</section>
+<section id="comparison" class="inner">
+<h3>How much freedom should Llama have?</h3>
+<p>I tested two ways to ask a follow-up question with Llama 3.1 8B on a laptop CPU. These are recorded replies from the experiment.</p>
+<label for="case" hidden>Buyer example</label>
+<select id="case" hidden><option>Sales drop-off</option><option>Repeat purchases</option><option>A timeout</option></select>
+<div id="replay"></div>
+<p>Across 15 paired prompts, the guided MVP took <b>3.0 s</b> at the median, including eight timeout fallbacks. The experimental version took <b>6.1 s</b>. Both passed 15 separate policy checks. I kept A for the demo because it responded sooner and B sometimes assumed facts the buyer hadn't supplied.</p>
+<p class="fine">The runs used different timeouts and output limits. Times include fallback and exclude warm-up. <a href="https://github.com/okeoghene-dev/nova-presales-agent/blob/main/DISCOVERY_AB.md">All 15 examples <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></p>
+</section>
+<section id="architecture" class="inner">
+<h3>What happens in the Python agent?</h3>
+<div class="flow">
+<article><span class="mono">01 / Discovery</span><h4>Understand the goal</h4><p>Python handles common answers. A local Llama model can interpret unfamiliar wording or suggest a follow-up.</p></article>
+<article><span class="mono">02 / Review</span><h4>Verify the details</h4><p>Python checks the catalogue and the buyer's answers. A change clears the earlier confirmation and any score or match.</p></article>
+<article><span class="mono">03 / Decision</span><h4>Qualify the request</h4><p>After confirmation, Python scores the profile and checks a local roster. A configured link can be offered to an eligible buyer.</p></article>
+</div>
+<p>The terminal MVP uses two sample products and seven Python tools. It has no live CRM or calendar connection. Its release passed 237 offline tests.</p>
+<div class="links"><a href="https://github.com/okeoghene-dev/nova-presales-agent/blob/main/ARCHITECTURE.md">Architecture notes <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a><a href="https://github.com/okeoghene-dev/nova-presales-agent/blob/main/VALIDATION.md">Validation record <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+</section>
+</div>
 
-<section class="hero" id="about">
-  <div class="hero-glow"></div>
-  <div class="hero-glow2"></div>
-  <div class="hero-content">
-    <div class="hero-tag">Available for EMEA opportunities</div>
-    <h1>Solutions<br><span class="line2">Architect</span> &amp;<br><span class="accent">Builder.</span></h1>
-    <p class="hero-sub">I design enterprise cloud, cybersecurity, and AI infrastructure — then build the tools to automate and extend them. Based in Lagos, working globally.</p>
-    <div class="hero-actions">
-      <a href="#work" class="btn-primary">View My Work →</a>
-      <a href="https://linkedin.com/in/okeoghene-esosuakpo-b34858229" target="_blank" class="btn-outline">LinkedIn</a>
-      <a href="https://github.com/okeoghene-dev" target="_blank" class="btn-outline">GitHub</a>
-    </div>
-    <div class="hero-stats">
-      <div><div class="stat-num">5<span>+</span></div><div class="stat-label">Years Experience</div></div>
-      <div><div class="stat-num">$20<span>M+</span></div><div class="stat-label">Largest Engagement</div></div>
-      <div><div class="stat-num">5</div><div class="stat-label">AWS Projects Live</div></div>
-      <div><div class="stat-num">45<span>%</span></div><div class="stat-label">Team Conversion Lift</div></div>
-    </div>
-  </div>
+<div class="more" id="other-projects"><h3>More engineering projects</h3>
+<div class="pair">
+<article class="card"><span class="mono">Applied AI</span><h4>Presales AI Co-Pilot</h4>
+<p>A network upgrade needs a different proposal from an ERP rollout. I fine-tuned Qwen2.5 7B and Llama 3.2 3B on 132 examples each using 4-bit QLoRA to draft proposals for an engineer to review.</p>
+<details><summary>What I evaluated</summary><p>Early drafts repeated labels from the training examples. I changed the formatting and trained on assistant responses only. Qwen passed eight qualitative checks for structure and formatting in April 2026. Those checks did not establish factual accuracy. Model weights and data remain private.</p><a href="https://github.com/okeoghene-dev/cyberspace-presales-ai/blob/main/evaluation/test_prompts.md">Evaluation criteria <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></details>
+<div class="links"><a href="https://github.com/okeoghene-dev/cyberspace-presales-ai">View project <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div></article>
+<article class="card"><span class="mono">Cloud architecture</span><h4>Keeping an AWS app online</h4>
+<p>I terminated an EC2 instance to see what happened to incoming requests. The load balancer kept sending traffic to a healthy instance in another Availability Zone while Auto Scaling launched a replacement.</p>
+<details><summary>What the test established</summary><p>The replacement instance reached the running state 10 seconds after failure detection. That measures one recovery step. The single-zone database remained a dependency. I removed the test infrastructure afterwards.</p><a href="https://github.com/okeoghene-dev/aws-disaster-recovery">Separate recovery runbook <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></details>
+<div class="links"><a href="https://github.com/okeoghene-dev/aws-ha-auto-scaling-architecture">View project <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div></article>
+</div>
+<div class="support links"><a href="https://github.com/okeoghene-dev/aws-automation-monitoring">AWS automation <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a><a href="https://github.com/okeoghene-dev/aws-disaster-recovery">Disaster recovery <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a><a href="https://github.com/okeoghene-dev/aws-cloudformation-two-tier-infra">CloudFormation <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+</div>
 </section>
 
-<div class="divider"></div>
-
-<section id="services">
-  <div class="section-label">Expertise</div>
-  <h2 class="section-title">What I Do</h2>
-  <p class="section-desc">From solution design to hands-on engineering — I bridge the gap between architecture and execution.</p>
-  <div class="services-grid reveal">
-    <div class="service-card">
-      <span class="service-icon">☁️</span>
-      <div class="service-title">Cloud Architecture</div>
-      <p class="service-desc">Designing scalable, cloud-native infrastructure across public and private cloud — from IaaS strategy to full multi-site deployments.</p>
-      <div class="service-tags"><span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">OCI</span><span class="tag">Huawei Cloud</span></div>
-    </div>
-    <div class="service-card">
-      <span class="service-icon">🔐</span>
-      <div class="service-title">Cybersecurity Solutions</div>
-      <p class="service-desc">End-to-end security architecture for enterprise environments — firewalls, EDR, GRC platforms, and zero-trust network design.</p>
-      <div class="service-tags"><span class="tag">Sophos</span><span class="tag">Fortinet</span><span class="tag">Cisco</span><span class="tag">ISC2 CC</span></div>
-    </div>
-    <div class="service-card">
-      <span class="service-icon">🤖</span>
-      <div class="service-title">AI & Intelligent Systems</div>
-      <p class="service-desc">Building and positioning AI-driven solutions — from GRC platforms and smart city AI infrastructure to fine-tuning LLMs on domain-specific data.</p>
-      <div class="service-tags"><span class="tag">LLM Fine-tuning</span><span class="tag">RAG</span><span class="tag">Oracle GenAI</span><span class="tag">LangChain</span></div>
-    </div>
-    <div class="service-card">
-      <span class="service-icon">🌐</span>
-      <div class="service-title">Network Engineering</div>
-      <p class="service-desc">WAN design, MPLS deployments, SD-WAN, structured cabling, and multi-site LAN infrastructure for enterprise environments.</p>
-      <div class="service-tags"><span class="tag">MPLS</span><span class="tag">SD-WAN</span><span class="tag">Sophos RED</span><span class="tag">MDXI</span></div>
-    </div>
-    <div class="service-card">
-      <span class="service-icon">💾</span>
-      <div class="service-title">Backup & Disaster Recovery</div>
-      <p class="service-desc">Designing resilient DR solutions with real-time replication, live failover, and data residency compliance for regulated industries.</p>
-      <div class="service-tags"><span class="tag">Veeam</span><span class="tag">Acronis</span><span class="tag">Commvault</span><span class="tag">OceanProtect</span></div>
-    </div>
-    <div class="service-card">
-      <span class="service-icon">🐍</span>
-      <div class="service-title">Python & AWS Engineering</div>
-      <p class="service-desc">Building automation tools, IaC templates, monitoring pipelines, and AI agents — from boto3 scripts to CloudFormation and LLM fine-tuning.</p>
-      <div class="service-tags"><span class="tag">Python</span><span class="tag">boto3</span><span class="tag">CloudFormation</span><span class="tag">Flask</span></div>
-    </div>
-  </div>
+<section class="section wrap" id="experience">
+<p class="label">Professional experience</p><h2>Customer work</h2>
+<p class="deck">For five years I worked with customers and technical teams in Nigeria, from the first requirements discussion through proposals and proofs of concept.</p>
+<article class="role"><div><span class="mono">Dec 2024 – Sep 2026</span><h4>Cyberspace Limited</h4></div><div><h3>Business Solutions Architect</h3>
+<p>I evaluated cloud and colocation options with business customers and worked with Huawei on a smart city proposal valued at over $20 million.</p>
+<details><summary>When a vendor’s hosting region matters</summary><p>A bank was evaluating three AI-enabled governance, risk and compliance platforms. I checked the deployment options against its data residency requirements and identified a constraint before the customer committed to a platform.</p></details>
+<details><summary>Testing a recovery plan for a financial institution</summary><p>I translated the customer's recovery requirements into a design for replication to a second data centre and endpoint protection. I led the work through a proof of concept so the team could assess the design before a rollout.</p></details>
+</div></article>
+<article class="role"><div><span class="mono">Oct 2022 – Dec 2024</span><h4>Netcom Africa</h4></div><div><h3>Senior Technical Pre-Sales Engineer</h3>
+<p>I led demonstrations and proofs of concept, contributed to tenders and worked with vendors and delivery teams on technical and commercial proposals. I served as interim team lead for seven months.</p>
+<details><summary>Planning a connected seven-floor building</summary><p>I brought networking, video monitoring and access control into a single proposal so the building owner could review the shared infrastructure across floors.</p></details>
+</div></article>
+<article class="role"><div><span class="mono">Apr 2021 – Oct 2022</span><h4>Profibau Consulting Nigeria</h4></div><div><h3>Sales Engineer</h3><p>I worked with marketing and project teams to help customers evaluate enterprise technology solutions.</p></div></article>
 </section>
 
-<div class="divider"></div>
-
-<section id="work">
-  <div class="section-label">Enterprise Projects</div>
-  <h2 class="section-title">Selected Work</h2>
-  <p class="section-desc">Real engagements. Real architectures. Real outcomes.</p>
-  <div class="projects-grid">
-
-    <div class="project-card featured reveal">
-      <div class="project-badge">⭐ Flagship Engagement</div>
-      <div class="project-title">Ogun State Smart City Transformation</div>
-      <p class="project-desc">Co-architected a multi-sector Smart City proposal for the Ogun State Government in partnership with Huawei Technologies. Designed a unified, interoperable system integrating AI-powered surveillance, Intelligent Transportation Systems, e-governance platforms, smart energy infrastructure, IoT, and a modular government data center — all feeding into a centralised Intelligent Operations Center.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">Huawei FusionCloud</span><span class="tag">OceanStor</span><span class="tag">AI Surveillance</span><span class="tag">ITS</span><span class="tag">IoT</span><span class="tag">DR Star 3DC</span><span class="tag">IOC</span></div>
-      <div class="project-meta">
-        <div><div class="project-value">$20M+ Estimated Scale</div><div class="project-sector">State Government · Under Review</div></div>
-        <div style="color: var(--muted); font-size: 0.8rem;">Partnership: Huawei Technologies</div>
-      </div>
-    </div>
-
-    <div class="project-card reveal">
-      <div class="project-badge">Financial Services</div>
-      <div class="project-title">Zenith Insurance — Backup & DR</div>
-      <p class="project-desc">Architected a full backup and disaster recovery solution. Led from requirements gathering and capacity planning through to a live POC. Sized at 30GHz vCPU, 330GB vRAM with real-time replication to our data center.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">Veeam</span><span class="tag">Sophos</span><span class="tag">MS Server 2022</span><span class="tag">VPN</span></div>
-      <div class="project-meta"><div class="project-value">₦45M</div><div class="project-sector">Insurance · Delivered</div></div>
-    </div>
-
-    <div class="project-card reveal">
-      <div class="project-badge">Banking</div>
-      <div class="project-title">GTBank — AI GRC Evaluation</div>
-      <p class="project-desc">Led technical evaluation of AI-driven GRC platforms — AuditBoard, Onspring, Scrut Automation — for a Tier-1 bank. Identified a critical AWS data residency constraint that prevented a costly procurement misalignment.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">AuditBoard</span><span class="tag">Onspring</span><span class="tag">Scrut</span><span class="tag">GRC</span></div>
-      <div class="project-meta"><div class="project-value">Tier-1 Bank</div><div class="project-sector">Financial Services · Advisory</div></div>
-    </div>
-
-    <div class="project-card reveal">
-      <div class="project-badge">Banking</div>
-      <div class="project-title">Greenwich Merchant Bank — MPLS & LAN</div>
-      <p class="project-desc">Designed MPLS WAN to 5 new branch locations via MDXI at 10Mbps per site. Full LAN infrastructure across newly constructed buildings with Sophos XGS at HQ and SD-RED at each branch.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">MPLS</span><span class="tag">MDXI</span><span class="tag">Sophos XGS</span><span class="tag">Sophos SD-RED</span></div>
-      <div class="project-meta"><div class="project-value">₦60M+</div><div class="project-sector">Banking · Delivered</div></div>
-    </div>
-
-    <div class="project-card reveal">
-      <div class="project-badge">Government · Financial</div>
-      <div class="project-title">Development Bank of Nigeria — DC Design</div>
-      <p class="project-desc">Led end-to-end greenfield data center design for a federal financial institution. Scope covered structured cabling, raised floor, FM-200 fire suppression, and power backup.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">Data Center</span><span class="tag">FM-200</span><span class="tag">Structured Cabling</span><span class="tag">Power Backup</span></div>
-      <div class="project-meta"><div class="project-value">₦300M</div><div class="project-sector">Federal Institution · Delivered</div></div>
-    </div>
-
-    <div class="project-card reveal">
-      <div class="project-badge">Smart Building · IoT</div>
-      <div class="project-title">Property Gate & TBO — Smart Building</div>
-      <p class="project-desc">Designed a 7-floor smart building solution with fiber backbone, CCTV, and access control. Engineered a commercial model where the building owner pays once, becomes a channel partner, and all tenants inherit infrastructure.</p>
-      <div class="service-tags" style="margin-bottom: 24px;"><span class="tag">Fiber</span><span class="tag">IoT</span><span class="tag">CCTV</span><span class="tag">Access Control</span></div>
-      <div class="project-meta"><div class="project-value">₦20M–₦40M</div><div class="project-sector">Commercial Real Estate · Delivered</div></div>
-    </div>
-
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<section id="projects">
-  <div class="section-label">Personal Projects</div>
-  <h2 class="section-title">Built & Deployed</h2>
-  <p class="section-desc">Outside of professional work, I build — AWS infrastructure, AI agents, automation tools, and web apps. All live on GitHub.</p>
-
-  <div class="section-label" style="margin-top: 0; margin-bottom: 16px;">AWS Cloud Engineering</div>
-  <div class="aws-grid reveal">
-    <a class="aws-card" href="https://github.com/okeoghene-dev/aws-ha-auto-scaling-architecture" target="_blank">
-      <div class="aws-num">05</div>
-      <div class="aws-content">
-        <div class="aws-title">Highly Available Auto Scaling Architecture ⭐</div>
-        <div class="aws-desc">Multi-AZ VPC with 6 subnets, Application Load Balancer, NAT Gateway, EC2 Auto Scaling Group (min 2, max 4, 70% CPU target), RDS MySQL in private DB subnets. CloudWatch dashboard with 5 widgets and 3 alarms, SNS notifications. Live tested: self-healing confirmed, AZ rebalancing confirmed, ALB health checks confirmed. Mapped against all 6 pillars of the AWS Well-Architected Framework.</div>
-        <span class="aws-rto">🏆 Live Tested RTO: 10 seconds</span>
-      </div>
-    </a>
-    <a class="aws-card" href="https://github.com/okeoghene-dev/aws-disaster-recovery" target="_blank">
-      <div class="aws-num">04</div>
-      <div class="aws-content">
-        <div class="aws-title">Disaster Recovery</div>
-        <div class="aws-desc">Automated EBS snapshot and AMI backup script (Python/boto3), S3 cross-region replication (us-east-1 to us-west-2), CloudFormation DR template deployable in any region, 4-scenario DR Runbook with exact CLI recovery commands.</div>
-        <span class="aws-rto">RTO/RPO Target: 1 hour</span>
-      </div>
-    </a>
-    <a class="aws-card" href="https://github.com/okeoghene-dev/aws-automation-monitoring" target="_blank">
-      <div class="aws-num">03</div>
-      <div class="aws-content">
-        <div class="aws-title">Automation & Monitoring</div>
-        <div class="aws-desc">Three Python/boto3 scripts: EC2 Scheduler (start/stop by tag, saves ~65% non-production compute costs), S3 Backup (timestamped folder backups), AWS Resource Inventory (full account scan to terminal and JSON). Lambda + CloudWatch CPU alarm + SNS alerting pipeline.</div>
-      </div>
-    </a>
-    <a class="aws-card" href="https://github.com/okeoghene-dev/aws-cloudformation-two-tier-infra" target="_blank">
-      <div class="aws-num">02</div>
-      <div class="aws-content">
-        <div class="aws-title">Infrastructure as Code (CloudFormation)</div>
-        <div class="aws-desc">Entire two-tier infrastructure rebuilt as a single YAML CloudFormation template. Deployment reduced from 45 minutes to under 3 minutes. Deployed via Console and CloudShell CLI.</div>
-      </div>
-    </a>
-    <a class="aws-card" href="https://github.com/okeoghene-dev/aws-two-tier-web-infrastructure" target="_blank">
-      <div class="aws-num">01</div>
-      <div class="aws-content">
-        <div class="aws-title">Two-Tier Web Infrastructure</div>
-        <div class="aws-desc">Custom VPC (10.0.0.0/16), public/private subnets, Internet Gateway, layered security groups, EC2 web server (Amazon Linux 2023), RDS MySQL in private subnet, S3 static assets bucket.</div>
-      </div>
-    </a>
-  </div>
-
-  <div class="section-label" style="margin-top: 60px; margin-bottom: 16px;">Python & AI Projects</div>
-  <div class="dev-grid reveal">
-    <a class="dev-card" href="https://github.com/okeoghene-dev" target="_blank">
-      <div class="dev-header">
-        <div class="dev-title">Presales AI Co-Pilot 🤖</div>
-        <div class="dev-arrow">↗</div>
-      </div>
-      <p class="dev-desc">Fine-tuned LLaMA 3.1 8B on 32 real enterprise proposals using QLoRA (Kaggle T4 GPU, Unsloth). Deployed in-house at Cyberspace Limited — reduced proposal generation from 1-3 days to under 12 hours. ChromaDB RAG pipeline for live product knowledge at inference time.</p>
-      <div class="service-tags"><span class="tag">LLaMA 3.1 8B</span><span class="tag">QLoRA</span><span class="tag">ChromaDB</span><span class="tag">LangChain</span><span class="tag">FastAPI</span></div>
-    </a>
-    <a class="dev-card" href="https://github.com/okeoghene-dev/twitter-isp-complaint-bot" target="_blank">
-      <div class="dev-header"><div class="dev-title">Twitter ISP Complaint Bot 🤖</div><div class="dev-arrow">↗</div></div>
-      <p class="dev-desc">Monitors internet speed and autonomously tweets a complaint to the ISP when speeds drop. Fully automated.</p>
-      <div class="service-tags"><span class="tag">Python</span><span class="tag">Selenium</span><span class="tag">Twitter API</span></div>
-    </a>
-    <a class="dev-card" href="https://github.com/okeoghene-dev/flight-deal-finder" target="_blank">
-      <div class="dev-header"><div class="dev-title">Flight Deal Finder ✈️</div><div class="dev-arrow">↗</div></div>
-      <p class="dev-desc">Searches cheap flights via Amadeus API, compares against Google Sheets targets, sends SMS alerts via Twilio when deals are found.</p>
-      <div class="service-tags"><span class="tag">Python</span><span class="tag">Amadeus API</span><span class="tag">Sheety</span><span class="tag">Twilio</span></div>
-    </a>
-    <a class="dev-card" href="https://github.com/okeoghene-dev/valentines-flask-app" target="_blank">
-      <div class="dev-header"><div class="dev-title">Valentine's Love Calculator 💝</div><div class="dev-arrow">↗</div></div>
-      <p class="dev-desc">Flask web app with a love score calculator and a "No" button that runs away. Deployed publicly via ngrok.</p>
-      <div class="service-tags"><span class="tag">Python</span><span class="tag">Flask</span><span class="tag">JavaScript</span><span class="tag">ngrok</span></div>
-    </a>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<section id="certs">
-  <div class="section-label">Credentials</div>
-  <h2 class="section-title">Certifications</h2>
-  <p class="section-desc">Continuous learning across cloud, AI, security, and data protection.</p>
-  <div class="certs-grid reveal">
-    <div class="cert-card"><div class="cert-icon">☁️</div><div><div class="cert-name">Oracle Cloud Infrastructure Generative AI 2025</div><div class="cert-issuer">Oracle</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🤖</div><div><div class="cert-name">OCI AI Foundations 2025</div><div class="cert-issuer">Oracle</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🏢</div><div><div class="cert-name">Oracle Cloud ERP Solutions Engineering Specialist</div><div class="cert-issuer">Oracle</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🔷</div><div><div class="cert-name">Microsoft Certified: Azure Fundamentals</div><div class="cert-issuer">Microsoft</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🔐</div><div><div class="cert-name">Certified in Cybersecurity (CC)</div><div class="cert-issuer">ISC2</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🛡️</div><div><div class="cert-name">Sophos Certified Engineer (ET15)</div><div class="cert-issuer">Sophos</div></div></div>
-    <div class="cert-card"><div class="cert-icon">💾</div><div><div class="cert-name">Data Protection Administration</div><div class="cert-issuer">Commvault</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🔄</div><div><div class="cert-name">Cloud Sales Associate — Advanced Backup & DR</div><div class="cert-issuer">Acronis</div></div></div>
-    <div class="cert-card"><div class="cert-icon">🧠</div><div><div class="cert-name">Claude 101</div><div class="cert-issuer">Anthropic · March 2026</div></div></div>
-    <div class="cert-card"><div class="cert-icon">💻</div><div><div class="cert-name">Claude Code</div><div class="cert-issuer">Anthropic · April 2026</div></div></div>
-    <div class="cert-card"><div class="cert-icon">📦</div><div><div class="cert-name">Product Management Level 1</div><div class="cert-issuer">Entry Level</div></div></div>
-    <div class="cert-card in-progress"><div class="cert-icon">🔶</div><div><div class="cert-name">AWS Certified Solutions Architect — Associate</div><div class="cert-issuer">In Progress · Expected Q3 2026</div></div></div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<section class="contact-section" id="contact">
-  <div class="contact-inner">
-    <div>
-      <div class="section-label">Get In Touch</div>
-      <h2 class="section-title">Let's Work<br>Together.</h2>
-      <p class="section-desc" style="margin-bottom: 0;">Open to Solutions Architect, Solutions Engineer, and Presales roles — particularly in EMEA. Ready to travel and engage globally.</p>
-    </div>
-    <div class="contact-links reveal">
-      <a href="mailto:jiloke15@gmail.com" class="contact-link"><div class="contact-link-icon">✉️</div><div><div class="contact-link-label">Email</div><div class="contact-link-value">jiloke15@gmail.com</div></div></a>
-      <a href="https://linkedin.com/in/okeoghene-esosuakpo-b34858229" target="_blank" class="contact-link"><div class="contact-link-icon">💼</div><div><div class="contact-link-label">LinkedIn</div><div class="contact-link-value">okeoghene-esosuakpo</div></div></a>
-      <a href="https://github.com/okeoghene-dev" target="_blank" class="contact-link"><div class="contact-link-icon">🐙</div><div><div class="contact-link-label">GitHub</div><div class="contact-link-value">okeoghene-dev</div></div></a>
-      <a href="tel:+2347026455725" class="contact-link"><div class="contact-link-icon">📱</div><div><div class="contact-link-label">Phone</div><div class="contact-link-value">+234 702 645 5725</div></div></a>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <p>© 2026 Okeoghene Esosuakpo — Solutions Architect & Builder</p>
-  <p>Lagos, Nigeria · Available Globally</p>
-</footer>
-
-<script>
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => observer.observe(el));
-
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(section => { if (window.scrollY >= section.offsetTop - 100) current = section.getAttribute('id'); });
-    navLinks.forEach(link => { link.style.color = link.getAttribute('href') === `#${current}` ? 'var(--text)' : ''; });
-  });
-</script>
-
-</body>
-</html>
+<section class="section wrap" id="about">
+<p class="label">About me</p><h2>From the field to the lab</h2>
+<div class="pair about"><div>
+<p>I’m Okeoghene Esosuakpo. My favourite part of presales is the moment a vague request becomes something we can test. That’s why I built Nova around a real discovery problem and gave the buyer a way to correct it.</p>
+<p>I'm now studying Business Administration and Informatics in Soest, Germany. I use Python, local language models and AWS to prototype ideas and test where they fail.</p>
+</div><div class="study">
+<h4>B.A. Business Administration and Informatics</h4><p>South Westphalia University of Applied Sciences · Since October 2026</p>
+<h4>B.Eng. Electrical and Electronics Engineering</h4><p>Afe Babalola University · 2020</p>
+<details><summary>Selected credentials</summary><p>Oracle OCI Generative AI, Oracle OCI AI Foundations, Microsoft Azure Fundamentals, Oracle Cloud ERP Solutions Engineering Specialist and Product Management Level 1.</p></details>
+</div></div></section>
+<section id="contact"><div class="wrap section"><p class="label">Contact</p><h2>Get in touch<span>.</span></h2>
+<p class="deck">I'm based in Bochum and looking for a working student role in solutions engineering for up to 20 hours a week. I’d also welcome a conversation about associate opportunities with AI and cloud teams.</p>
+<div class="buttons"><a class="btn primary" href="mailto:jiloke15@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn" href="https://linkedin.com/in/okeoghene-esosuakpo-b34858229">LinkedIn <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+</div></section>
+</main>
+<footer class="wrap"><span>© 2026 Okeoghene Esosuakpo</span><a href="#main">Back to top ↑</a></footer>
+</body></html>
